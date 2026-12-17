@@ -18,9 +18,31 @@ html.gt2-new-ui {
         display: none !important;
     }
 
-    // main column + right sidebar
+    // the rail column holds the left sidebar (or collapses), the content column is centered
+    [data-app-frame] > div {
+        grid-template-columns: 0 auto !important;
+        justify-content: center;
+
+        @media (min-width: $three-columns-min-width) {
+            column-gap: $gap;
+            grid-template-columns: $sidebar-width auto !important;
+        }
+    }
+
+    // keep the frame wide enough for three columns
+    [data-app-frame] {
+        @media (min-width: $three-columns-min-width) {
+            max-width: none !important;
+        }
+    }
+
+    // main column + right sidebar with classic widths
     [data-app-frame] > div > .col-start-2 {
         column-gap: $gap;
+
+        @media (min-width: 1024px) {
+            grid-template-columns: var(--x-main-column-width) $sidebar-width !important;
+        }
     }
 
     main {
@@ -36,8 +58,15 @@ html.gt2-new-ui {
     }
 
     aside {
-        > div {
+        .sticky {
+            --sidebar-pad: 0px;
+            padding-top: 0;
             top: $navbar-height + $gap !important;
+
+            // the navbar has its own search box
+            > div:first-child:has(input) {
+                display: none;
+            }
         }
 
         section {

@@ -1,0 +1,179 @@
+import { GM_KEYS, PUBLIC_BEARER } from "../constants"
+import { Logger } from "../util/logger"
+import { getLanguage, getLocalizedString, isLoggedIn } from "../util/util"
+import { keepAlive } from "./keep-alive"
+
+
+const _logger = new Logger("new-ui", "sidebar")
+
+/** The left navigation rail of the new web app. */
+const RAIL = "[data-app-frame-nav]"
+
+/** Graphql query that still answers with the classic `legacy` user object. */
+const USER_BY_SCREEN_NAME = "https://x.com/i/api/graphql/jMaTS-_Ea8vh9rpKggJbCQ/UserByScreenName"
+
+interface NewUiUserInfo {
+    screenName: string
+    name: string
+    avatarUrl: string
+    bannerUrl: string
+    tweets: number
+    following: number
+    followers: number
+}
+
+
+/**
+ * Entry function for the left sidebar (dashboard profile card) of the new web app.
+ */
+export function initializeNewUiSidebar(): void {
+    if (!isLoggedIn())
+        return
+
+    const sidebar = document.createElement("div")
+    sidebar.className = "gt2-left-sidebar"
+
+    // render the cached info right away, then refresh it once
+    const cached = GM_getValue(GM_KEYS.NEW_UI_USER_INFO, null) as NewUiUserInfo
+    if (cached)
+        renderProfileCard(sidebar, cached)
+
+    let requested = false
+
+    keepAlive(() => {
+        // the grid that holds the rail and the content column
+        const grid = document.querySelector("[data-app-frame] > div")
+        if (grid && sidebar.parentElement != grid) {
+            grid.prepend(sidebar)
+            _logger.debug("added left sidebar")
+        }
+
+        if (!requested) {
+            const screenName = getOwnScreenName()
+            if (screenName) {
+                requested = true
+                requestUserInfo(screenName, info => {
+                    GM_setValue(GM_KEYS.NEW_UI_USER_INFO, info)
+                    renderProfileCard(sidebar, info)
+                })
+            }
+        }
+    })
+}
+
+
+/**
+ * Gets the screen name of the current user from the profile link of the rail.
+ */
+function getOwnScreenName(): string {
+    const icon = document.querySelector(`${RAIL} nav a [data-icon="icon-person"], ${RAIL} nav a [data-icon="icon-person-fill"]`)
+    const href = icon?.closest("a")?.getAttribute("href")
+    return href ? href.split("?")[0].replace(/^\//, "") : null
+}
+
+
+/**
+ * Requests information about a user.
+ * @param screenName the screen name
+ * @param callback called with the user info
+ */
+function requestUserInfo(screenName: string, callback: (info: NewUiUserInfo) => void): void {
+    const csrf = document.cookie.match(/ct0=([^;]+)/)?.[1]
+    if (!csrf) {
+        _logger.error("no csrf token found")
+        return
+    }
+
+    const variables = encodeURIComponent(JSON.stringify({ screen_name: screenName, withHighlightedLabel: true }))
+    GM_xmlhttpRequest({
+        method: "GET",
+        url: `${USER_BY_SCREEN_NAME}?variables=${variables}`,
+        headers: {
+            authorization: `Bearer ${PUBLIC_BEARER}`,
+            "x-csrf-token": csrf,
+            "x-twitter-active-user": "yes",
+            "x-twitter-auth-type": "OAuth2Session",
+            "x-twitter-client-language": getLanguage()
+        },
+        onload: res => {
+            if (res.status != 200) {
+                _logger.error(`user request failed with status ${res.status}`)
+                return
+            }
+            try {
+                const json = JSON.parse(res.responseText)
+                // the old query id answers with data.user.legacy, newer ones with data.user.result.legacy
+                const user = json?.data?.user?.result ?? json?.data?.user
+                const legacy = user?.legacy
+                if (!legacy) {
+                    _logger.error("unexpected user response", json)
+                    return
+                }
+                callback({
+                    screenName: legacy.screen_name,
+                    name: legacy.name,
+                    avatarUrl: (legacy.profile_image_url_https ?? "").replace("_normal", "_bigger"),
+                    bannerUrl: legacy.profile_banner_url ?? "",
+                    tweets: legacy.statuses_count,
+                    following: legacy.friends_count,
+                    followers: legacy.followers_count
+                })
+            } catch (e) {
+                _logger.error(e)
+            }
+        }
+    })
+}
+
+
+/**
+ * Renders the profile card.
+ * @param sidebar the sidebar element
+ * @param info the user info
+ */
+function renderProfileCard(sidebar: HTMLElement, info: NewUiUserInfo): void {
+    const href = `/${info.screenName}`
+    sidebar.innerHTML = /*html*/`
+        <div class="gt2-dashboard-profile">
+            <a class="gt2-banner" href="${href}"></a>
+            <div class="gt2-dashboard-profile-body">
+                <a class="gt2-avatar" href="${href}"><img alt="" /></a>
+                <div class="gt2-user">
+                    <a class="gt2-name" href="${href}"></a>
+                    <a class="gt2-screenname" href="${href}"></a>
+                </div>
+                <div class="gt2-stats">
+                    <a href="${href}"><span class="gt2-stats-label">${getLocalizedString("statsTweets")}</span><span class="gt2-stats-value" data-key="tweets"></span></a>
+                    <a href="${href}/following"><span class="gt2-stats-label">${getLocalizedString("statsFollowing")}</span><span class="gt2-stats-value" data-key="following"></span></a>
+                    <a href="${href}/followers"><span class="gt2-stats-label">${getLocalizedString("statsFollowers")}</span><span class="gt2-stats-value" data-key="followers"></span></a>
+                </div>
+            </div>
+        </div>`
+
+    // user controlled values are set as text / properties, never as markup
+    const banner = sidebar.querySelector<HTMLElement>(".gt2-banner")
+    if (info.bannerUrl)
+        banner.style.backgroundImage = `url("${encodeURI(info.bannerUrl)}/600x200")`
+    sidebar.querySelector("img").src = info.avatarUrl
+    sidebar.querySelector(".gt2-name").textContent = info.name
+    sidebar.querySelector(".gt2-screenname").textContent = `@${info.screenName}`
+
+    const format = new Intl.NumberFormat(getLanguage())
+    sidebar.querySelectorAll<HTMLElement>(".gt2-stats-value").forEach(e => {
+        const value = info[e.dataset.key as "tweets" | "following" | "followers"]
+        e.textContent = typeof value == "number" ? format.format(value) : ""
+    })
+
+    // navigate inside the app where the rail has a matching link
+    sidebar.querySelectorAll<HTMLAnchorElement>("a").forEach(a => {
+        a.addEventListener("click", event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.button != 0)
+                return
+            const original = document.querySelector<HTMLElement>(`${RAIL} a[href="${a.getAttribute("href")}"]`)
+            if (original) {
+                event.preventDefault()
+                original.click()
+            }
+        })
+    })
+}
