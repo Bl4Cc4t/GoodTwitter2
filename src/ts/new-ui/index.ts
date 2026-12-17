@@ -2,6 +2,7 @@ import { Logger } from "../util/logger"
 import { Settings } from "../util/settings"
 import { initializeNewUiNavbar } from "./navbar"
 import { initializeNewUiLocation } from "./location"
+import { keepAlive } from "./keep-alive"
 import newUiCss from "../../style/new-ui/main.scss"
 
 
@@ -26,12 +27,25 @@ export function isNewUi(): boolean {
  */
 export function initializeNewUi(): void {
     _logger.info("new x.com web app detected")
-    document.documentElement.classList.add("gt2-new-ui")
-
-    Settings.setAllInDom()
-
-    GM_addStyle(newUiCss).classList.add("gt2-style")
+    const style = GM_addStyle(newUiCss)
+    style.classList.add("gt2-style")
     _logger.debug("added stylesheet")
+
+    // the app may render the document again after hydration, so restore our changes
+    keepAlive(() => {
+        if (!document.documentElement.classList.contains("gt2-new-ui"))
+            document.documentElement.classList.add("gt2-new-ui")
+        if (!style.isConnected) {
+            (document.head ?? document.documentElement).append(style)
+            _logger.debug("restored stylesheet")
+        }
+    })
+    keepAlive(() => {
+        if (document.body && !document.body.classList.contains("gt2-settings")) {
+            Settings.setAllInDom()
+            document.body.classList.add("gt2-settings")
+        }
+    })
 
     initializeNewUiLocation()
     initializeNewUiNavbar()

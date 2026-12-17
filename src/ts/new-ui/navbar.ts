@@ -1,6 +1,7 @@
 import { Logger } from "../util/logger"
-import { getLocalizedString, isLoggedIn, waitForElements } from "../util/util"
+import { getLocalizedString, isLoggedIn } from "../util/util"
 import { onNewUiLocationChange } from "./location"
+import { keepAlive } from "./keep-alive"
 import HomeSvg from "@icon/2022/home.svg"
 import NotificationsSvg from "@icon/2022/notifications.svg"
 import MailSvg from "@icon/2022/mail.svg"
@@ -37,12 +38,8 @@ export function initializeNewUiNavbar(): void {
             { href: "/explore", icon: SearchSvg, label: getLocalizedString("navExplore") }
         ]
 
-    // the frame is server rendered, so it is usually there right away
-    waitForElements("[data-app-frame]", frame => {
-        if (document.querySelector(".gt2-nav"))
-            return
-
-        frame.insertAdjacentHTML("beforebegin", /*html*/`
+    const template = document.createElement("template")
+    template.innerHTML = /*html*/`
             <nav class="gt2-nav">
                 <div class="gt2-nav-left">
                     ${items.map(i => /*html*/`
@@ -65,36 +62,38 @@ export function initializeNewUiNavbar(): void {
                     <a class="gt2-nav-compose" href="/compose/post" data-gt2-href="/compose/post">${getLocalizedString("composeNewTweet")}</a>
                     ` : ""}
                 </div>
-            </nav>`)
-        _logger.debug("added navbar")
+            </nav>`.trim()
+    const nav = template.content.firstElementChild as HTMLElement
 
-        const nav = document.querySelector<HTMLElement>(".gt2-nav")
-
-        // route clicks through the original links so that the app navigates without a reload
-        nav.querySelectorAll<HTMLAnchorElement>("a[data-gt2-href]").forEach(a => {
-            a.addEventListener("click", event => {
-                if (event.ctrlKey || event.metaKey || event.shiftKey || event.button != 0)
-                    return
-                const original = findRailLink(a.dataset.gt2Href)
-                if (original) {
-                    event.preventDefault()
-                    original.click()
-                }
-            })
+    // route clicks through the original links so that the app navigates without a reload
+    nav.querySelectorAll<HTMLAnchorElement>("a[data-gt2-href]").forEach(a => {
+        a.addEventListener("click", event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.button != 0)
+                return
+            const original = findRailLink(a.dataset.gt2Href)
+            if (original) {
+                event.preventDefault()
+                original.click()
+            }
         })
+    })
 
-        addSearchHandler(nav.querySelector(".gt2-search"))
-        if (loggedIn)
-            addAccountMenu(nav.querySelector(".gt2-nav-account"))
+    addSearchHandler(nav.querySelector(".gt2-search"))
+    if (loggedIn)
+        addAccountMenu(nav.querySelector(".gt2-nav-account"))
 
+    onNewUiLocationChange(pathname => highlightLocation(nav, pathname))
+
+    // insert the navbar, and again whenever the app renders the document from scratch
+    keepAlive(() => {
+        // appended to the end of <body> (it is position: fixed), so that it does not
+        // get in the way of the hydration of the app's own markup
+        if (!nav.isConnected && document.body) {
+            document.body.append(nav)
+            _logger.debug("added navbar")
+        }
         // keep badges and avatar in sync with the rail
-        const sync = () => syncWithRail(nav)
-        waitForElements(RAIL, rail => {
-            sync()
-            new MutationObserver(sync).observe(rail, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["src", "aria-label"] })
-        })
-
-        onNewUiLocationChange(pathname => highlightLocation(nav, pathname))
+        syncWithRail(nav)
     })
 }
 

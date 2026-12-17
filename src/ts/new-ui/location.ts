@@ -1,4 +1,5 @@
 import { Logger } from "../util/logger"
+import { keepAlive } from "./keep-alive"
 
 
 const _logger = new Logger("new-ui", "location")
@@ -32,13 +33,19 @@ export function initializeNewUiLocation(): void {
         if (location.pathname == _lastPathname)
             return
         _lastPathname = location.pathname
-        document.documentElement.dataset.gt2Page = getPageType(location.pathname)
-        _logger.info(`location change: ${location.pathname} (${document.documentElement.dataset.gt2Page})`)
+        _logger.info(`location change: ${location.pathname} (${getPageType(location.pathname)})`)
         _listeners.forEach(l => l(location.pathname))
     }
 
+    // the page type lives on <html>, which the app may render again
+    keepAlive(() => {
+        const type = getPageType(location.pathname)
+        if (document.documentElement.dataset.gt2Page != type)
+            document.documentElement.dataset.gt2Page = type
+    })
+
     window.addEventListener("popstate", check)
-    new MutationObserver(check).observe(document.head, { childList: true, subtree: true, characterData: true })
+    keepAlive(check)
     setInterval(check, 500)
     check()
 }
