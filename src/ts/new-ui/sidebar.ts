@@ -1,6 +1,7 @@
 import { GM_KEYS, PUBLIC_BEARER } from "../constants"
 import { Logger } from "../util/logger"
 import { getLanguage, getLocalizedString, isLoggedIn } from "../util/util"
+import { Settings } from "../util/settings"
 import { keepAlive } from "./keep-alive"
 
 
@@ -32,11 +33,18 @@ export function initializeNewUiSidebar(): void {
 
     const sidebar = document.createElement("div")
     sidebar.className = "gt2-left-sidebar"
+    sidebar.innerHTML = /*html*/`
+        <div class="gt2-left-sidebar-inner">
+            <div class="gt2-dashboard-profile"></div>
+            <div class="gt2-left-trends" hidden></div>
+        </div>`
+    const profile = sidebar.querySelector<HTMLElement>(".gt2-dashboard-profile")
+    addTrendsClickHandler(sidebar.querySelector(".gt2-left-trends"))
 
     // render the cached info right away, then refresh it once
     const cached = GM_getValue(GM_KEYS.NEW_UI_USER_INFO, null) as NewUiUserInfo
     if (cached)
-        renderProfileCard(sidebar, cached)
+        renderProfileCard(profile, cached)
 
     let requested = false
 
@@ -48,13 +56,16 @@ export function initializeNewUiSidebar(): void {
             _logger.debug("added left sidebar")
         }
 
+        if (Settings.get("leftTrends") && !Settings.get("hideTrends"))
+            mirrorTrends(sidebar.querySelector(".gt2-left-trends"))
+
         if (!requested) {
             const screenName = getOwnScreenName()
             if (screenName) {
                 requested = true
                 requestUserInfo(screenName, info => {
                     GM_setValue(GM_KEYS.NEW_UI_USER_INFO, info)
-                    renderProfileCard(sidebar, info)
+                    renderProfileCard(profile, info)
                 })
             }
         }
@@ -128,13 +139,12 @@ function requestUserInfo(screenName: string, callback: (info: NewUiUserInfo) => 
 
 /**
  * Renders the profile card.
- * @param sidebar the sidebar element
+ * @param sidebar the profile card element
  * @param info the user info
  */
 function renderProfileCard(sidebar: HTMLElement, info: NewUiUserInfo): void {
     const href = `/${info.screenName}`
     sidebar.innerHTML = /*html*/`
-        <div class="gt2-dashboard-profile">
             <a class="gt2-banner" href="${href}"></a>
             <div class="gt2-dashboard-profile-body">
                 <a class="gt2-avatar" href="${href}"><img alt="" /></a>
@@ -147,8 +157,7 @@ function renderProfileCard(sidebar: HTMLElement, info: NewUiUserInfo): void {
                     <a href="${href}/following"><span class="gt2-stats-label">${getLocalizedString("statsFollowing")}</span><span class="gt2-stats-value" data-key="following"></span></a>
                     <a href="${href}/followers"><span class="gt2-stats-label">${getLocalizedString("statsFollowers")}</span><span class="gt2-stats-value" data-key="followers"></span></a>
                 </div>
-            </div>
-        </div>`
+            </div>`
 
     // user controlled values are set as text / properties, never as markup
     const banner = sidebar.querySelector<HTMLElement>(".gt2-banner")
@@ -175,5 +184,75 @@ function renderProfileCard(sidebar: HTMLElement, info: NewUiUserInfo): void {
                 original.click()
             }
         })
+    })
+}
+
+
+/**
+ * Gets the trends section of the right sidebar.
+ */
+function getTrendsSection(): HTMLElement {
+    return document.querySelector<HTMLElement>(`aside .sticky > section:has(a[href^="/explore"])`)
+}
+
+
+let _lastTrendsText: string = null
+
+/**
+ * Shows a copy of the trends in the left sidebar.
+ *
+ * Moving the section would break the app as soon as it renders the right
+ * sidebar again, so the original stays in place (hidden by css) and a copy is
+ * shown instead. Clicks on the copy are forwarded to the original.
+ * @param container the container in the left sidebar
+ */
+function mirrorTrends(container: HTMLElement): void {
+    const original = getTrendsSection()
+    if (!original) {
+        container.hidden = true
+        return
+    }
+
+    const text = original.textContent
+    if (text == _lastTrendsText && container.childElementCount > 0)
+        return
+    _lastTrendsText = text
+
+    const copy = original.cloneNode(true) as HTMLElement
+    copy.querySelectorAll("button").forEach(b => b.remove())
+    container.replaceChildren(copy)
+    container.hidden = false
+    _logger.debug("updated trends in left sidebar")
+}
+
+
+/**
+ * Forwards clicks on the trends copy to the original links.
+ */
+function addTrendsClickHandler(container: HTMLElement): void {
+    // trend rows are not links but elements with data-href, handled by the app
+    const selector = "a[href], [data-href]"
+
+    container.addEventListener("click", event => {
+        const target = (event.target as HTMLElement).closest<HTMLElement>(selector)
+        if (!target || !container.contains(target))
+            return
+
+        const href = target.getAttribute("href") ?? target.dataset.href
+        const newTab = event.ctrlKey || event.metaKey || event.shiftKey || event.button != 0
+        event.preventDefault()
+        event.stopPropagation()
+
+        if (newTab) {
+            window.open(href, "_blank")
+            return
+        }
+
+        const index = Array.from(container.querySelectorAll(selector)).indexOf(target)
+        const original = getTrendsSection()?.querySelectorAll<HTMLElement>(selector)[index]
+        if (original && (original.getAttribute("href") ?? original.dataset.href) == href)
+            original.click()
+        else
+            location.assign(href)
     })
 }
