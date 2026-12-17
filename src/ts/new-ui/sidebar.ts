@@ -1,6 +1,8 @@
 import { GM_KEYS, PUBLIC_BEARER } from "../constants"
 import { Logger } from "../util/logger"
-import { getLanguage, getLocalizedString, isLoggedIn } from "../util/util"
+import { dismissSidebarNotice, getLanguage, getLocalizedString, isLoggedIn, isSidebarNoticeDismissed } from "../util/util"
+import CloseSvg from "@icon/2022/close.svg"
+import CheckSvg from "@icon/2022/check.svg"
 import { Settings } from "../util/settings"
 import { keepAlive } from "./keep-alive"
 
@@ -35,11 +37,17 @@ export function initializeNewUiSidebar(): void {
     sidebar.className = "gt2-left-sidebar"
     sidebar.innerHTML = /*html*/`
         <div class="gt2-left-sidebar-inner">
+            ${getUpdateNoticeHtml()}
             <div class="gt2-dashboard-profile"></div>
             <div class="gt2-left-trends" hidden></div>
         </div>`
     const profile = sidebar.querySelector<HTMLElement>(".gt2-dashboard-profile")
     addTrendsClickHandler(sidebar.querySelector(".gt2-left-trends"))
+    sidebar.querySelector(".gt2-update-notice .gt2-sidebar-notice-close")?.addEventListener("click", event => {
+        const notice = (event.currentTarget as HTMLElement).closest<HTMLElement>(".gt2-update-notice")
+        dismissSidebarNotice(notice.dataset.noticeId)
+        notice.remove()
+    })
 
     // render the cached info right away, then refresh it once
     const cached = GM_getValue(GM_KEYS.NEW_UI_USER_INFO, null) as NewUiUserInfo
@@ -255,4 +263,30 @@ function addTrendsClickHandler(container: HTMLElement): void {
         else
             location.assign(href)
     })
+}
+
+
+/**
+ * Gets the HTML of the update notice of the current version (shown until dismissed).
+ * @option updateNotifications
+ */
+function getUpdateNoticeHtml(): string {
+    const version = GM_info.script.version
+    const key = `gt2-update-${version}`
+    if (!Settings.get("updateNotifications") || isSidebarNoticeDismissed(key))
+        return ""
+
+    // the version comes from our own script header
+    return /*html*/`
+        <div class="gt2-update-notice" data-notice-id="${key}">
+            <div class="gt2-sidebar-notice-header">
+                <span>GoodTwitter2</span>
+                <button type="button" class="gt2-sidebar-notice-close">${CloseSvg}</button>
+            </div>
+            <div class="gt2-sidebar-notice-content">
+                ${CheckSvg}
+                <span>${getLocalizedString("updatedInfo").replace("$version$", `v${version}`)}<br />
+                <a href="https://github.com/Bl4Cc4t/GoodTwitter2/releases" target="_blank" rel="noopener">${getLocalizedString("updatedInfoChangelog")}</a></span>
+            </div>
+        </div>`
 }

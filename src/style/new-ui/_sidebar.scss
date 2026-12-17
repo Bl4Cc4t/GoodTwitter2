@@ -128,4 +128,69 @@ html.gt2-new-ui .gt2-left-sidebar {
             color: var(--color-accent);
         }
     }
+
+    .gt2-update-notice {
+        background-color: var(--color-elem);
+        border: 1px solid var(--color-gray-dark);
+        border-radius: 4px;
+        color: var(--color-text);
+        font-family: var(--font-family-override, var(--font-family-default));
+
+        .gt2-sidebar-notice-header {
+            align-items: center;
+            border-bottom: 1px solid var(--color-gray-dark);
+            display: flex;
+            font-size: 18px;
+            font-weight: bold;
+            justify-content: space-between;
+            padding: 8px 12px;
+        }
+
+        .gt2-sidebar-notice-close {
+            background: none;
+            border: 0;
+            border-radius: 50%;
+            color: var(--color-accent);
+            cursor: pointer;
+            display: flex;
+            padding: 4px;
+
+            svg {
+                fill: currentColor;
+                height: 18px;
+                width: 18px;
+            }
+
+            &:hover {
+                background-color: rgba(var(--color-raw-accent), .1);
+            }
+        }
+
+        .gt2-sidebar-notice-content {
+            align-items: center;
+            display: flex;
+            font-size: 14px;
+            gap: 8px;
+            padding: 10px 12px;
+
+            > svg {
+                background-color: var(--color-green);
+                border-radius: 50%;
+                fill: #fff;
+                flex-shrink: 0;
+                height: 20px;
+                padding: 5px;
+                width: 20px;
+            }
+
+            a {
+                color: var(--color-accent);
+                text-decoration: none;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
+        }
+    }
 }
