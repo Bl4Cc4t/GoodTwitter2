@@ -2,6 +2,7 @@ import { Logger } from "../util/logger"
 import { Settings } from "../util/settings"
 import { initializeNewUiNavbar } from "./navbar"
 import { initializeNewUiSidebar } from "./sidebar"
+import { initializeNewUiFavicon } from "./favicon"
 import { initializeNewUiLocation } from "./location"
 import { keepAlive } from "./keep-alive"
 import newUiCss from "../../style/new-ui/main.scss"
@@ -51,4 +52,5 @@ export function initializeNewUi(): void {
     initializeNewUiLocation()
     initializeNewUiNavbar()
     initializeNewUiSidebar()
+    initializeNewUiFavicon()
 }
