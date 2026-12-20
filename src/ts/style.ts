@@ -15,7 +15,7 @@ const _logger = new Logger("style")
  */
 export function initializeStyle(): void {
     // user color
-    waitForElements(`header [href="/compose/tweet"]`, e => {
+    waitForElements(`header [href="/compose/post"], header [href="/compose/tweet"]`, e => {
         let bgColor = getComputedStyle(e).backgroundColor.replace(/rgb\((.*)\)/, "$1")
         document.documentElement.style.setProperty("--color-raw-accent-normal", bgColor)
         _logger.debug(`set --color-raw-accent-normal to "${bgColor}"`)
