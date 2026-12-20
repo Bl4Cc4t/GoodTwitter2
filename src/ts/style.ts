@@ -17,6 +17,12 @@ export function initializeStyle(): void {
     // user color
     waitForElements(`header [href="/compose/post"], header [href="/compose/tweet"]`, e => {
         let bgColor = getComputedStyle(e).backgroundColor.replace(/rgb\((.*)\)/, "$1")
+        // X now renders the post button near-black/white (e.g. 15, 20, 25): keep the default blue for grayish colors
+        let [r, g, b, a] = bgColor.replace(/rgba\((.*)\)/, "$1").split(",").map(v => parseFloat(v))
+        if (Math.max(r, g, b) - Math.min(r, g, b) < 40 || a === 0) {
+            _logger.debug(`ignored neutral accent color "${bgColor}"`)
+            return
+        }
         document.documentElement.style.setProperty("--color-raw-accent-normal", bgColor)
         _logger.debug(`set --color-raw-accent-normal to "${bgColor}"`)
     }, { waitOnce: false })
