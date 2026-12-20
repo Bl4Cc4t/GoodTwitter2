@@ -7,6 +7,7 @@ const _logger = new Logger("new-ui", "location")
 type LocationListener = (pathname: string) => void
 
 const _listeners: LocationListener[] = []
+const OVERLAY_PAGE_TYPES = ["compose", "settings"]
 let _lastPathname: string = null
 
 
@@ -38,10 +39,14 @@ export function initializeNewUiLocation(): void {
     }
 
     // the page type lives on <html>, which the app may render again
+    // dialogs such as compose or settings open over the previous page, so that page keeps its type
+    let pageType: string = null
     keepAlive(() => {
         const type = getPageType(location.pathname)
-        if (document.documentElement.dataset.gt2Page != type)
-            document.documentElement.dataset.gt2Page = type
+        if (!OVERLAY_PAGE_TYPES.includes(type) || pageType == null)
+            pageType = type
+        if (document.documentElement.dataset.gt2Page != pageType)
+            document.documentElement.dataset.gt2Page = pageType
     })
 
     window.addEventListener("popstate", check)
