@@ -1,6 +1,14 @@
 $navbar-height: 46px;
 $gap: 10px;
-$sidebar-width: 290px;
+// same width as the sidebars of the classic GT2 layout
+$sidebar-width: 350px;
 
 // left sidebar + gap + main + gap + right sidebar + some margin
-$three-columns-min-width: 1230px;
+$three-columns-min-width: 1350px;
+
+// width of the main column of X
+$main-width: 600px;
+
+// width of the content below the navbar, with two and three columns
+$content-width-2: $main-width + $gap + $sidebar-width;
+$content-width-3: $sidebar-width + $gap + $main-width + $gap + $sidebar-width;

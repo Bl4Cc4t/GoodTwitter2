@@ -10,11 +10,16 @@ html.gt2-new-ui .gt2-nav {
     height: $navbar-height;
     justify-content: space-between;
     left: 0;
-    padding: 0 max(#{$gap}, calc((100vw - 1200px) / 2));
+    // align the navbar with the columns below it (percentages leave out the scrollbar)
+    padding: 0 max(#{$gap}, calc((100% - #{$content-width-2}) / 2));
     position: fixed;
     right: 0;
     top: 0;
     z-index: 30;
+
+    @media (min-width: $three-columns-min-width) {
+        padding: 0 max(#{$gap}, calc((100% - #{$content-width-3}) / 2));
+    }
 
     svg {
         fill: currentColor;
