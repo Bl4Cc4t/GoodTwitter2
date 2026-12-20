@@ -21,6 +21,7 @@ twitter-default:
   navLists: Lists
   navNotifications: Notifications
   navProfile: Profile
+  navLogout: Log out
   navSettings: Settings
   statsFollowers: Followers
   statsFollowing: Following

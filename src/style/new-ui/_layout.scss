@@ -1,0 +1,48 @@
+@use "./variables" as *;
+
+html.gt2-new-ui {
+    // <html> has its own (white) background and <body> can be shorter than the
+    // page, so both need the color
+    &,
+    body {
+        background-color: var(--color-bg) !important;
+    }
+
+    // room for the fixed navbar
+    [data-app-frame] {
+        padding-top: $navbar-height + $gap;
+    }
+
+    // the left rail is replaced by the navbar
+    [data-app-frame-nav] {
+        display: none !important;
+    }
+
+    // main column + right sidebar
+    [data-app-frame] > div > .col-start-2 {
+        column-gap: $gap;
+    }
+
+    main {
+        background-color: var(--color-elem);
+        border: 1px solid var(--color-gray-dark) !important;
+        border-radius: 4px;
+        overflow: clip;
+    }
+
+    // sticky headers sit below the navbar
+    [data-page-header] {
+        top: $navbar-height !important;
+    }
+
+    aside {
+        > div {
+            top: $navbar-height + $gap !important;
+        }
+
+        section {
+            background-color: var(--color-elem);
+            border-radius: 4px;
+        }
+    }
+}

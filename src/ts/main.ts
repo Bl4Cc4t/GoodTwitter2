@@ -12,6 +12,7 @@ import { initializeSidebar } from "./component/sidebar"
 import { watchForTweets } from "./util/timeline"
 import { addResizeHandler, addScrollHandler, addVisibilityChangeHandler } from "./util/responsive"
 import { initializeProfile } from "./component/profile"
+import { initializeNewUi, isNewUi } from "./new-ui"
 
 
 (() => {
@@ -23,6 +24,12 @@ import { initializeProfile } from "./component/profile"
         if (Settings.get("mobileRedirect")) {
             location.href = location.href.replace("//mobile.", "//")
         } else return
+    }
+
+    // the new x.com web app has a different structure, see ./new-ui
+    if (isNewUi()) {
+        initializeNewUi()
+        return
     }
 
     // add settings to body

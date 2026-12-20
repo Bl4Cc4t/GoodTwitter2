@@ -20,6 +20,7 @@ twitter-default:
   navLists: Lijsten
   navNotifications: Meldingen
   navProfile: Profiel
+  navLogout: Log out # TODO translation missing!
   navSettings: Instellingen
   statsFollowers: Volgers
   statsFollowing: Volgend

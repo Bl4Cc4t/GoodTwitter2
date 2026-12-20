@@ -1,0 +1,208 @@
+@use "./variables" as *;
+
+html.gt2-new-ui .gt2-nav {
+    align-items: stretch;
+    background-color: var(--color-navbar);
+    border-bottom: 1px solid rgba(0, 0, 0, .25);
+    box-sizing: border-box;
+    display: flex;
+    font-family: var(--font-family-override, var(--font-family-default));
+    height: $navbar-height;
+    justify-content: space-between;
+    left: 0;
+    padding: 0 max(#{$gap}, calc((100vw - 1200px) / 2));
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 30;
+
+    svg {
+        fill: currentColor;
+        height: 22px;
+        width: 22px;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    .gt2-nav-left {
+        display: flex;
+    }
+
+    .gt2-nav-item {
+        align-items: center;
+        border-bottom: 3px solid transparent;
+        box-sizing: border-box;
+        color: var(--color-gray-light);
+        display: inline-flex;
+        font-size: 13px;
+        font-weight: bold;
+        gap: 6px;
+        padding: 3px 12px 0;
+        position: relative;
+        transition: color .15s ease-in-out, border-color .15s ease-in-out;
+
+        &:hover,
+        &.active {
+            border-bottom-color: var(--color-accent);
+            color: var(--color-accent);
+        }
+    }
+
+    .gt2-nav-badge {
+        background-color: var(--color-accent);
+        border: 2px solid var(--color-navbar);
+        border-radius: 9px;
+        color: var(--color-text-2);
+        font-size: 11px;
+        left: 22px;
+        line-height: 14px;
+        min-width: 14px;
+        padding: 0 3px;
+        position: absolute;
+        text-align: center;
+        top: 6px;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    .gt2-nav-center {
+        left: 50%;
+        position: absolute;
+        top: 50%;
+        transform: translate(-50%, -50%);
+
+        a {
+            color: var(--color-blue);
+            display: flex;
+        }
+
+        svg {
+            height: 24px;
+            width: 24px;
+        }
+    }
+
+    .gt2-nav-right {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+        position: relative;
+    }
+
+    .gt2-search {
+        align-items: center;
+        background-color: var(--color-elem-sel);
+        border: 1px solid var(--color-gray-dark);
+        border-radius: 21px;
+        color: var(--color-gray-light);
+        display: flex;
+        gap: 6px;
+        height: 32px;
+        padding: 0 12px;
+        transition: border-color .2s ease-in-out;
+        width: 220px;
+
+        svg {
+            flex-shrink: 0;
+            height: 16px;
+            width: 16px;
+        }
+
+        input {
+            background: none;
+            border: 0;
+            color: var(--color-text);
+            flex: 1;
+            font-size: 14px;
+            min-width: 0;
+            outline: none;
+        }
+
+        &:focus-within {
+            border-color: var(--color-accent);
+        }
+    }
+
+    .gt2-nav-account {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        height: 32px;
+        padding: 0;
+        width: 32px;
+
+        img {
+            border-radius: 50%;
+            height: 32px;
+            width: 32px;
+        }
+    }
+
+    .gt2-nav-compose {
+        background-color: var(--color-accent);
+        border-radius: 21px;
+        color: var(--color-text-2);
+        font-size: 14px;
+        font-weight: bold;
+        line-height: 32px;
+        padding: 0 14px;
+        white-space: nowrap;
+
+        &:hover {
+            filter: brightness(.9);
+        }
+    }
+
+    .gt2-nav-dropdown {
+        background-color: var(--color-elem);
+        border: 1px solid var(--color-gray-dark);
+        border-radius: 4px;
+        box-shadow: 0 3px 8px var(--color-shadow);
+        display: flex;
+        flex-direction: column;
+        min-width: 200px;
+        padding: 6px 0;
+        position: absolute;
+        right: 0;
+        top: $navbar-height - 4px;
+
+        &[hidden] {
+            display: none;
+        }
+
+        a {
+            color: var(--color-text);
+            font-size: 14px;
+            padding: 6px 16px;
+
+            &:hover {
+                background-color: var(--color-accent);
+                color: var(--color-text-2);
+            }
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid var(--color-gray-dark);
+            margin: 6px 0;
+            width: 100%;
+        }
+    }
+}
+
+// narrow screens: icons only
+@media (max-width: 1000px) {
+    html.gt2-new-ui .gt2-nav {
+        .gt2-nav-label {
+            display: none;
+        }
+
+        .gt2-search {
+            width: 160px;
+        }
+    }
+}

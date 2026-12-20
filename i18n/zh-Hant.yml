@@ -20,6 +20,7 @@ twitter-default:
   navLists: 列表
   navNotifications: 通知
   navProfile: 個人資料
+  navLogout: Log out # TODO translation missing!
   navSettings: 設定
   statsFollowers: 跟隨者
   statsFollowing: 正在跟隨

@@ -20,6 +20,7 @@ twitter-default:
   navLists: Списъци
   navNotifications: Известия
   navProfile: Профил
+  navLogout: Log out # TODO translation missing!
   navSettings: Settings # TODO translation missing!
   statsFollowers: Последователи
   statsFollowing: Следвано

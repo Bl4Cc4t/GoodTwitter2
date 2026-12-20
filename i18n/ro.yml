@@ -20,6 +20,7 @@ twitter-default:
   navLists: Liste
   navNotifications: Notificări
   navProfile: Profil
+  navLogout: Log out # TODO translation missing!
   navSettings: Setări
   statsFollowers: Urmăritori
   statsFollowing: Urmăriți

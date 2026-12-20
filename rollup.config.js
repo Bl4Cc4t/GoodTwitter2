@@ -20,7 +20,18 @@ export default {
     input: "./src/ts/main.ts",
     plugins: [
         // scss
+        // new x.com web app: compiled separately and imported as a string
         postcss({
+            include: "src/style/new-ui/**",
+            inject: false,
+            plugins: [
+                inlineSvg(),
+                autoprefixer(),
+                cssnano()
+            ]
+        }),
+        postcss({
+            exclude: "src/style/new-ui/**",
             extract: "goodtwitter2.style.css",
             plugins: [
                 inlineSvg(),
