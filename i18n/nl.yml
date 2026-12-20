@@ -16,6 +16,7 @@ twitter-default:
   navCommunities: Communities # TODO translation missing!
   navMessages: Berichten
   navExplore: Verkennen
+  navSearch: Zoeken
   navHome: Startpagina
   navLists: Lijsten
   navNotifications: Meldingen

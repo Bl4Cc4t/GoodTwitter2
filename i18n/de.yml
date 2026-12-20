@@ -16,6 +16,7 @@ twitter-default:
   navCommunities: Communities
   navMessages: Nachrichten
   navExplore: Entdecken
+  navSearch: Suchen
   navHome: Startseite
   navLists: Listen
   navNotifications: Mitteilungen

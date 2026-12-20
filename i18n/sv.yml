@@ -16,6 +16,7 @@ twitter-default:
   navCommunities: Communities # TODO translation missing!
   navMessages: Meddelanden
   navExplore: Utforska
+  navSearch: Sök
   navHome: Hem
   navLists: Listor
   navNotifications: Notiser
