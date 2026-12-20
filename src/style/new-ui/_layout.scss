@@ -18,38 +18,78 @@ html.gt2-new-ui {
         display: none !important;
     }
 
-    // the rail column holds the left sidebar (or collapses), the content column is centered
-    [data-app-frame] > div {
-        grid-template-columns: 0 auto !important;
-        justify-content: center;
+    // the chat (DM) page has its own full width, full height layout, so the
+    // classic three column layout only applies to the other pages
+    &:not([data-gt2-page=messages]) {
+        // the rail column holds the left sidebar (or collapses), the content column is centered
+        [data-app-frame] > div {
+            grid-template-columns: 0 auto !important;
+            justify-content: center;
 
-        @media (min-width: $three-columns-min-width) {
+            @media (min-width: $three-columns-min-width) {
+                column-gap: $gap;
+                grid-template-columns: $sidebar-width auto !important;
+            }
+        }
+
+        // keep the frame wide enough for three columns
+        [data-app-frame] {
+            @media (min-width: $three-columns-min-width) {
+                max-width: none !important;
+            }
+        }
+
+        // main column + right sidebar with classic widths
+        [data-app-frame] > div > .col-start-2 {
             column-gap: $gap;
-            grid-template-columns: $sidebar-width auto !important;
+
+            @media (min-width: 1024px) {
+                grid-template-columns: var(--x-main-column-width) $sidebar-width !important;
+            }
+        }
+
+        main {
+            background-color: var(--color-elem);
+            border: 1px solid var(--color-gray-dark) !important;
+            border-radius: 4px;
+            overflow: clip;
         }
     }
 
-    // keep the frame wide enough for three columns
-    [data-app-frame] {
-        @media (min-width: $three-columns-min-width) {
-            max-width: none !important;
+    // chat (DM) page: keep the app's own layout, only make room for the navbar
+    &[data-gt2-page=messages] {
+        [data-app-frame] > div {
+            grid-template-columns: 0 minmax(0, 1fr) !important;
+            column-gap: 0 !important;
         }
-    }
 
-    // main column + right sidebar with classic widths
-    [data-app-frame] > div > .col-start-2 {
-        column-gap: $gap;
-
-        @media (min-width: 1024px) {
-            grid-template-columns: var(--x-main-column-width) $sidebar-width !important;
+        .gt2-left-sidebar {
+            display: none !important;
         }
-    }
 
-    main {
-        background-color: var(--color-elem);
-        border: 1px solid var(--color-gray-dark) !important;
-        border-radius: 4px;
-        overflow: clip;
+        // the chat fills the viewport, minus the navbar
+        // (the chat app itself lives in a shadow root, see src/ts/new-ui/messages.ts)
+        [data-app-frame] {
+            --x-page-height: calc(100dvh - #{$navbar-height + $gap}) !important;
+        }
+
+        [data-app-frame] .h-screen,
+        [data-app-frame] .h-dvh,
+        [data-app-frame] .h-svh {
+            height: calc(100dvh - #{$navbar-height + $gap}) !important;
+        }
+
+        [data-app-frame] .min-h-screen,
+        [data-app-frame] .min-h-dvh,
+        [data-app-frame] .min-h-svh {
+            min-height: calc(100dvh - #{$navbar-height + $gap}) !important;
+        }
+
+        [data-app-frame] .max-h-screen,
+        [data-app-frame] .max-h-dvh,
+        [data-app-frame] .max-h-svh {
+            max-height: calc(100dvh - #{$navbar-height + $gap}) !important;
+        }
     }
 
     // sticky headers sit below the navbar

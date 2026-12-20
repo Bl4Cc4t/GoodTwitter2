@@ -4,6 +4,7 @@ import { initializeNewUiNavbar } from "./navbar"
 import { initializeNewUiSidebar } from "./sidebar"
 import { initializeNewUiFavicon } from "./favicon"
 import { initializeNewUiLocation } from "./location"
+import { initializeNewUiMessages } from "./messages"
 import { keepAlive } from "./keep-alive"
 import newUiCss from "../../style/new-ui/main.scss"
 
@@ -53,4 +54,5 @@ export function initializeNewUi(): void {
     initializeNewUiNavbar()
     initializeNewUiSidebar()
     initializeNewUiFavicon()
+    initializeNewUiMessages()
 }
