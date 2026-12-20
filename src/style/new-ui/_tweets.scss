@@ -1,0 +1,61 @@
+// Tweets, lists and the composer, styled like the classic UI.
+
+html.gt2-new-ui main {
+    article {
+        // user names in bold
+        [data-anchor-to-hovered-child] .font-semibold {
+            font-weight: 700 !important;
+        }
+
+        .text-primary {
+            color: var(--color-text) !important;
+        }
+
+        .text-secondary {
+            color: var(--color-gray) !important;
+        }
+    }
+
+    // trends, news and who-to-follow lists (explore page etc.):
+    // titles and names in bold, section headings extra bold
+    [data-href] {
+        .text-body.font-medium.text-primary,
+        .text-body.font-semibold {
+            font-weight: 700 !important;
+        }
+    }
+
+    .text-headline1.font-semibold {
+        &, * {
+            font-weight: 800 !important;
+        }
+    }
+
+    // separator between tweets
+    li > div.isolate {
+        border-bottom-color: var(--color-gray-dark) !important;
+    }
+
+    // quoted tweets
+    [data-slot=embedded-tweet-frame] {
+        border-color: var(--color-gray-dark-2) !important;
+    }
+
+    [data-composer] {
+        // the text is drawn by a mirror element next to the (transparent) textarea,
+        // so both need the same size or the caret drifts away from the text
+        div:has(> textarea) > * {
+            font-size: 20px !important;
+            line-height: 24px !important;
+        }
+
+        // the post button (the only text button of the composer)
+        button[data-slot=xds-button]:not(:has(svg)) {
+            font-weight: 700 !important;
+
+            &:disabled {
+                opacity: .5 !important;
+            }
+        }
+    }
+}

@@ -131,9 +131,20 @@ html.gt2-new-ui {
         display: none;
     }
 
-    // timeline tabs in the accent color
-    [data-page-header] [role=tab][aria-selected=true] {
-        color: var(--color-accent);
+    // timeline tabs like the classic UI: the selected one bold, the underline in the accent color
+    [data-page-header] [role=tab] {
+        color: var(--color-gray) !important;
+        font-weight: 500 !important;
+
+        * {
+            color: inherit !important;
+            font-weight: inherit !important;
+        }
+
+        &[aria-selected=true] {
+            color: var(--color-text) !important;
+            font-weight: 700 !important;
+        }
     }
 
     // tab underlines like the classic UI: full width, 4px, in the accent color
