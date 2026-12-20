@@ -80,6 +80,7 @@ html.gt2-new-ui .gt2-left-sidebar {
         display: flex;
         flex-direction: column;
         margin-left: 86px;
+        margin-right: 30px;
         min-height: 44px;
         padding-top: 6px;
 
@@ -198,6 +199,44 @@ html.gt2-new-ui .gt2-left-sidebar {
 // separators between trends, also when they stay in the right sidebar (narrow windows)
 html.gt2-new-ui aside .sticky > section:has(a[href^="/explore"]) [data-navigation-stop] {
     border-top: 1px solid var(--color-gray-dark);
+}
+
+// "..." button of the profile card, opens the account menu (account switcher) of the hidden rail
+html.gt2-new-ui .gt2-left-sidebar .gt2-dashboard-profile-body .gt2-toggle-acc-switcher-dropdown {
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: var(--color-gray);
+    cursor: pointer;
+    display: flex;
+    height: 34px;
+    justify-content: center;
+    padding: 0;
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 34px;
+
+    svg {
+        fill: currentColor;
+        height: 18.75px;
+        width: 18.75px;
+    }
+
+    &:hover {
+        background-color: rgba(var(--color-raw-accent), .1);
+        color: var(--color-accent);
+    }
+}
+
+// the account menu, moved below the "..." button (see src/ts/new-ui/sidebar.ts)
+html.gt2-new-ui [data-gt2-acc-switcher] {
+    bottom: auto !important;
+    left: var(--gt2-acc-switcher-left) !important;
+    right: auto !important;
+    top: var(--gt2-acc-switcher-top) !important;
+    transform: none !important;
 }
 
 // like the old UI (src/style/page/profile.scss): the profile is shown in the timeline column,
