@@ -111,7 +111,7 @@ function addNavbar(): void {
         addBird()
 
         // handler for compose tweet button
-        let composeTweetOrig = document.querySelector<HTMLElement>("header a[href*='/compose/']")
+        let composeTweetOrig = document.querySelector<HTMLElement>(`header a[href="/compose/post"], header a[href="/compose/tweet"], header [data-testid=SideNav_NewTweet_Button]`)
         let composeTweetMock = document.querySelector<HTMLElement>(".gt2-nav .gt2-compose")
         addClickHandlerToMockElement(composeTweetMock, composeTweetOrig)
 
