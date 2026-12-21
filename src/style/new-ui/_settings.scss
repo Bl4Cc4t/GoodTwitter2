@@ -1,0 +1,43 @@
+@use "../common/settings-panel" as *;
+
+// GT2 settings inside the settings dialog of the new web app (src/ts/new-ui/settings.ts)
+html.gt2-new-ui {
+    .gt2-new-ui-settings-panel {
+        --font-increment: 0px;
+        background-color: var(--color-elem);
+        font-family: var(--font-family-override, var(--font-family-default));
+        // below the dialog's header, which keeps its close button
+        inset: 64px 0 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        position: absolute;
+        z-index: 20;
+
+        .gt2-hidden {
+            display: none !important;
+        }
+
+        // history.back() would leave the settings dialog
+        .gt2-settings-back {
+            display: none;
+        }
+
+        @include settings-panel;
+    }
+
+    // highlight the GT2 entry instead of the page the router still shows
+    &[data-gt2-settings-open] {
+        nav a[aria-current=page]:not(.gt2-new-ui-settings-entry) {
+            background-color: transparent;
+        }
+
+        .gt2-new-ui-settings-entry {
+            background-color: var(--color-elem-sel);
+        }
+
+        // the header still shows the title of the page the router is on
+        .gt2-new-ui-settings-pane header h2 {
+            visibility: hidden;
+        }
+    }
+}
