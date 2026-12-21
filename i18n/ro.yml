@@ -16,10 +16,12 @@ twitter-default:
   navCommunities: Comunități
   navMessages: Mesaje
   navExplore: Explorează
+  navSearch: Caută
   navHome: Pagina principală
   navLists: Liste
   navNotifications: Notificări
   navProfile: Profil
+  navLogout: Log out # TODO translation missing!
   navSettings: Setări
   statsFollowers: Urmăritori
   statsFollowing: Urmăriți

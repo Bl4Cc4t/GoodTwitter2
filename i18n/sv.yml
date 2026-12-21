@@ -16,10 +16,12 @@ twitter-default:
   navCommunities: Communities # TODO translation missing!
   navMessages: Meddelanden
   navExplore: Utforska
+  navSearch: Sök
   navHome: Hem
   navLists: Listor
   navNotifications: Notiser
   navProfile: Profil
+  navLogout: Log out # TODO translation missing!
   navSettings: Inställningar
   statsFollowers: Följare
   statsFollowing: Följer

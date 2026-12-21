@@ -1,0 +1,10 @@
+// Styles for the new x.com web app (Tailwind based, rolled out since late 2025).
+// Everything is scoped to html.gt2-new-ui, which is set by src/ts/new-ui.
+
+@use "~@simonwep/pickr/dist/themes/classic.min";
+@use "../common/theme-vars";
+@use "./navbar";
+@use "./layout";
+@use "./sidebar";
+@use "./tweets";
+@use "./settings";

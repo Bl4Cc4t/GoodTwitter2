@@ -16,10 +16,12 @@ twitter-default:
   navCommunities: Cộng đồng
   navMessages: Tin nhắn
   navExplore: Khám phá
+  navSearch: Tìm kiếm
   navHome: Trang chủ
   navLists: Danh sách
   navNotifications: Thông báo
   navProfile: Hồ sơ
+  navLogout: Log out # TODO translation missing!
   navSettings: Cài đặt
   statsFollowers: Được theo dõi
   statsFollowing: Đang theo dõi

@@ -16,10 +16,12 @@ twitter-default:
   navCommunities: 커뮤니티
   navMessages: 쪽지
   navExplore: 탐색하기
+  navSearch: 검색
   navHome: 홈
   navLists: 리스트
   navNotifications: 알림
   navProfile: 프로필
+  navLogout: Log out # TODO translation missing!
   navSettings: 설정
   statsFollowers: 팔로워
   statsFollowing: 팔로잉

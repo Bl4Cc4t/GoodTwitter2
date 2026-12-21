@@ -16,10 +16,12 @@ twitter-default:
   navCommunities: Заједнице
   navMessages: Поруке
   navExplore: Истражите
+  navSearch: Претрага
   navHome: Почетна
   navLists: Листе
   navNotifications: Обавештења
   navProfile: Профил
+  navLogout: Log out # TODO translation missing!
   navSettings: Settings # TODO translation missing!
   statsFollowers: пратиоца
   statsFollowing: пратиш

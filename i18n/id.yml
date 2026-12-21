@@ -16,10 +16,12 @@ twitter-default:
   navCommunities: Komunitas
   navMessages: Pesan
   navExplore: Jelajahi
+  navSearch: Cari
   navHome: Beranda
   navLists: Daftar
   navNotifications: Notifikasi
   navProfile: Profil
+  navLogout: Log out # TODO translation missing!
   navSettings: Pengaturan
   statsFollowers: Pengikut
   statsFollowing: Mengikuti

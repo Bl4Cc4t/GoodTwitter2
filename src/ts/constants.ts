@@ -127,7 +127,8 @@ export const GM_KEYS = {
     THEME: "theme",
     DISMISSED_SIDEBAR_NOTICES: "dismissedSidebarNotices",
     SETTINGS: "opt_gt2",
-    LEGACY_PROFILE_BANNER_HEIGHT: "legacyProfile.bannerHeight"
+    LEGACY_PROFILE_BANNER_HEIGHT: "legacyProfile.bannerHeight",
+    NEW_UI_USER_INFO: "newUi.userInfo"
 }
 
 

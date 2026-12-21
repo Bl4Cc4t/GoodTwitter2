@@ -70,13 +70,24 @@
 
     // twitter logo
     .gt2-nav-center {
-        margin-top: calc(8px - var(--font-increment));
         position: absolute;
         right: calc(50% - 12px);
+        top: 50%;
+        transform: translateY(-50%);
         width: incr(24px);
+
+        .gt2-nav-bird {
+            display: flex;
+        }
+
+        svg {
+            height: incr(24px);
+            width: incr(24px);
+        }
 
         svg path {
             color: #1da1f2;
+            fill: currentColor;
         }
     }
 

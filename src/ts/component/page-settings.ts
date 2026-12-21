@@ -219,40 +219,48 @@ export function addSettings(): void {
     }
 
     waitForElements(`main a[href="/settings/about"]`, () => {
-        let settingsHtml = getSettingsHtml()
-
         // add gt2 settings html to page
         let settingsContainer = document.querySelector("main section[aria-labelledby=detail-header]")
         if (settingsContainer) {
-            settingsContainer.insertAdjacentHTML("afterbegin", settingsHtml)
+            renderSettings(settingsContainer, "afterbegin")
         } else {
             settingsContainer = document.querySelector("main > div > div > div")
-            settingsContainer.insertAdjacentHTML("beforeend", /*html*/`<section>${settingsHtml}</section>`)
+            settingsContainer.insertAdjacentHTML("beforeend", "<section></section>")
+            renderSettings(settingsContainer.lastElementChild, "afterbegin")
         }
         _logger.debug(`added gt2 settings to `, settingsContainer)
-
-
-        // add color pickr
-        initializeColorPickr()
-
-        // disable toggles
-        disableTogglesIfNeeded()
-
-
-        // event handlers
-
-        // click on the back button
-        document.querySelector(".gt2-settings-back")
-            ?.addEventListener("click", () => window.history.back())
-
-        // handler for the toggles
-        document.querySelectorAll(".gt2-setting-toggle")
-            .forEach(e => e.addEventListener("click", toggleClickHandler))
-
-        // handler for inputs
-        document.querySelectorAll(".gt2-setting-input input")
-            .forEach(e => e.addEventListener("keyup", inputKeyupHandler))
     })
+}
+
+
+/**
+ * Inserts the GT2 settings (header and settings list) and attaches their event handlers.
+ * @param container the element to insert the settings into
+ * @param position where to insert them
+ */
+export function renderSettings(container: Element, position: InsertPosition): void {
+    container.insertAdjacentHTML(position, getSettingsHtml())
+
+    // add color pickr
+    initializeColorPickr()
+
+    // disable toggles
+    disableTogglesIfNeeded()
+
+
+    // event handlers
+
+    // click on the back button
+    document.querySelector(".gt2-settings-back")
+        ?.addEventListener("click", () => window.history.back())
+
+    // handler for the toggles
+    document.querySelectorAll(".gt2-setting-toggle")
+        .forEach(e => e.addEventListener("click", toggleClickHandler))
+
+    // handler for inputs
+    document.querySelectorAll(".gt2-setting-input input")
+        .forEach(e => e.addEventListener("keyup", inputKeyupHandler))
 }
 
 

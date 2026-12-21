@@ -16,10 +16,12 @@ twitter-default:
   navCommunities: Communautés
   navMessages: Messages
   navExplore: Explorer
+  navSearch: Rechercher
   navHome: Accueil
   navLists: Listes
   navNotifications: Notifications
   navProfile: Profil
+  navLogout: Log out # TODO translation missing!
   navSettings: Paramètres
   statsFollowers: abonnés
   statsFollowing: abonnements

@@ -16,10 +16,12 @@ twitter-default:
   navCommunities: Спільноти
   navMessages: Повідомлення
   navExplore: Пошук
+  navSearch: Пошук
   navHome: Головна
   navLists: Списки
   navNotifications: Сповіщення
   navProfile: Профіль
+  navLogout: Log out # TODO translation missing!
   navSettings: Settings # TODO translation missing!
   statsFollowers: читачів
   statsFollowing: читає(те)

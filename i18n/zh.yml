@@ -16,10 +16,12 @@ twitter-default:
   navCommunities: Communities # TODO translation missing!
   navMessages: 私信
   navExplore: 探索
+  navSearch: 搜索
   navHome: 主页
   navLists: 列表
   navNotifications: 通知
   navProfile: 个人资料
+  navLogout: Log out # TODO translation missing!
   navSettings: 设置
   statsFollowers: 关注者
   statsFollowing: 正在关注
