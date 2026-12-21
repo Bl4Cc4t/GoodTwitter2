@@ -68,6 +68,32 @@
     }
 }
 
+// right sidebar: keep the order of X (news, trends, who to follow, footer).
+// The trends are moved to the left sidebar, after which X may insert the news
+// at the end of the column, below the footer.
+.gt2-right-sidebar ~ div {
+    &:has([data-testid=news_sidebar]) {
+        order: 1;
+    }
+
+    &.gt2-sidebar-element-trends {
+        order: 2;
+    }
+
+    &:has([data-testid=UserCell]) {
+        order: 3;
+    }
+
+    &:has(nav) {
+        order: 4;
+    }
+
+    // no premium upsell
+    &:has(a[href^="/i/premium_sign_up"]) {
+        display: none;
+    }
+}
+
 .gt2-right-sidebar + div {
     padding-top: 0;
 

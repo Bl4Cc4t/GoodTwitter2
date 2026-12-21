@@ -7,6 +7,7 @@ import { Settings } from "./settings"
 import { enableLatestTweets } from "./timeline"
 import { addSourceLabel, labelMoreTweetsElement, scrollTweetUp } from "./tweet"
 import { isLoggedIn, waitForElements, watchForElementChanges } from "./util"
+import { addChatAppStyle } from "./chat"
 
 
 const _logger = new Logger("location")
@@ -194,8 +195,18 @@ export function onLocationChange(type: string): void {
     }
 
     // messages
-    else if (onPage(["messages"])) {
+    else if (onPage(["messages"]) || onPage({ i: ["chat"] })) {
         setPageType("messages")
+
+        // the new chat app (/i/chat) lives in a shadow root
+        waitForElements("[data-testid=xchatEmbedRoute]", host => {
+            let tries = 0
+            const add = () => {
+                if (!addChatAppStyle(host) && ++tries < 20)
+                    setTimeout(add, 250)
+            }
+            add()
+        })
     }
 
     // 404

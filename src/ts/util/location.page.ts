@@ -56,15 +56,27 @@ export function onModal(): boolean {
  * @param url the url to navigate to
  */
 export function navigate(url: string) {
-    const richHistory = getRootReactPropByName<RichHistory>("history")
+    let richHistory: RichHistory | null = null
+    try {
+        richHistory = getRootReactPropByName<RichHistory>("history", true)
+    } catch (e) {
+        // the react root can't be read (newer react version, or the userscript sandbox hides it)
+        _logger.debug("couldn't get the react history, falling back to popstate", e)
+    }
 
     if (richHistory) {
-        richHistory?.push({
-            pathname: url
-        })
-    } else {
-        window.history.pushState(null, null, url)
+        try {
+            richHistory.push({ pathname: url })
+            return
+        } catch (e) {
+            _logger.debug("react history push failed, falling back to popstate", e)
+        }
     }
+
+    // pushState alone only changes the address bar. x.com's router follows popstate events,
+    // so fire one to make it render the new location.
+    window.history.pushState(null, "", url)
+    window.dispatchEvent(new PopStateEvent("popstate", { state: null }))
 }
 
 
@@ -85,7 +97,8 @@ export function addLinkClickHandler(element: Element, url?: string) {
 
     _logger.debug("adding click handler to element", element)
     element.addEventListener("click", (event: MouseEvent) => {
-        if (event.ctrlKey)
+        // let the browser handle new tab/window clicks
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.button != 0)
             return
 
         event.preventDefault()

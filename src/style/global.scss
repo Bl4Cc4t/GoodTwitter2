@@ -163,6 +163,11 @@ main {
                         overflow: unset;
                     }
 
+                    // Firefox shows scrollbar arrows next to the one line editor
+                    [data-testid$=RichTextInputContainer] {
+                        scrollbar-width: none;
+                    }
+
                     [data-testid=tweet] {
                         // put tweet images in foreground
                         img {
