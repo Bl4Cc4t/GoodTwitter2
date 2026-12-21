@@ -6,6 +6,7 @@ import { initializeNewUiFavicon } from "./favicon"
 import { initializeNewUiLocation } from "./location"
 import { initializeNewUiMessages } from "./messages"
 import { initializeNewUiSettings } from "./settings"
+import { initializeNewUiColors } from "./colors"
 import { keepAlive } from "./keep-alive"
 import newUiCss from "../../style/new-ui/main.scss"
 
@@ -51,6 +52,7 @@ export function initializeNewUi(): void {
         }
     })
 
+    initializeNewUiColors()
     initializeNewUiLocation()
     initializeNewUiNavbar()
     initializeNewUiSidebar()
