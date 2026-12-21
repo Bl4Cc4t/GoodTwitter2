@@ -14,6 +14,28 @@ export function reactPropExists(element: Element, propName: string): boolean {
     return _getReactPropByName(reactProps, propName)[0]
 }
 
+/**
+ * Gets the current root fiber of the react app.
+ *
+ * Supports both react's legacy root (`_reactRootContainer`) and
+ * the root created by `createRoot` (React 18+, `__reactContainer$<random>`), which x.com uses now.
+ * @returns the root fiber, or null if it couldn't be found
+ */
+function getRootFiber(): any | null {
+    const root = document.querySelector("#react-root")
+    if (!root)
+        return null
+
+    // @ts-ignore
+    const legacyRoot = root._reactRootContainer?._internalRoot?.current
+    if (legacyRoot)
+        return legacyRoot
+
+    const key = Object.keys(root).find(e => e.startsWith("__reactContainer$"))
+    return key ? root[key] : null
+}
+
+
 function* recursiveComponents2(instance, element) {
     if (instance.stateNode == element)
         yield instance
@@ -32,8 +54,12 @@ export function getReactPropByName<T>(element: Element, propName: string, quiet 
         return null
     }
 
-    // @ts-ignore
-    const root = document.querySelector("#react-root")._reactRootContainer._internalRoot.current
+    const root = getRootFiber()
+    if (!root) {
+        if (!quiet)
+            _logger.error("couldn't find the react root")
+        return null
+    }
 
     let result: [boolean, T | null] = [false, null]
     for (let component of recursiveComponents2(root, element)) {
@@ -54,8 +80,12 @@ export function getReactPropByName<T>(element: Element, propName: string, quiet 
 
 export function getRootReactPropByName<T>(propName: string, quiet = false): T | null {
     const root = document.querySelector("#react-root")
-    // @ts-ignore
-    const component = root._reactRootContainer._internalRoot.current.child
+    const component = getRootFiber()?.child
+    if (!component) {
+        if (!quiet)
+            _logger.error(`Error getting react prop "${propName}": couldn't find the react root`)
+        return null
+    }
 
     let result: [boolean, T | null] = [false, null]
     result = _getReactPropByName<T>(component.pendingProps, propName)
