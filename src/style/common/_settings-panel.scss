@@ -1,0 +1,217 @@
+@use "../util/functions" as *;
+@use "../util/mixins" as *;
+
+// the GT2 settings panel (shared by the old UI settings page and the new UI settings dialog)
+@mixin settings-panel {
+    .gt2-settings-header,
+    .gt2-settings-sub-header,
+    .gt2-setting {
+        background-color: var(--color-elem);
+        box-sizing: border-box;
+        color: var(--color-text);
+
+        &:not(:last-child) {
+            @include separator-bottom;
+        }
+
+    }
+
+    .gt2-settings-header {
+        align-items: center;
+        display: flex;
+        height: 53px;
+        padding: 0 15px;
+
+        .gt2-settings-back {
+            @include hoverable-svg;
+            display: none;
+            height: 39px;
+            margin-left: -4px;
+            margin-right: 18px;
+            position: relative;
+            width: 39px;
+
+            svg {
+                height: 20px;
+                width: 20px;
+            }
+        }
+    }
+
+    .gt2-settings-header,
+    .gt2-settings-sub-header {
+        font-size: incr(19px) !important;
+        font-weight: 800;
+    }
+
+    .gt2-settings-sub-header {
+        line-height: 1.3135em;
+        padding: 10px 15px;
+    }
+
+    .gt2-settings-separator {
+        @include separator-bottom;
+        background-color: var(--color-elem-sel);
+        height: 8px;
+    }
+
+
+    .gt2-setting {
+        padding: 15px;
+
+        > div {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .gt2-setting-toggle {
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            width: 20px;
+
+            &:not(.gt2-disabled) {
+                cursor: pointer;
+
+                &:hover div:nth-child(1) {
+                    opacity: .1;
+                }
+            }
+
+            // hover shadow
+            .gt2-icon-hover-dummy {
+                background-color: var(--color-gray);
+            }
+
+
+            // checkbox
+            div:nth-child(2) {
+                height: 20px;
+                width: 20px;
+                border: 2px solid var(--color-gray);
+                border-radius: 4px;
+                box-sizing: border-box;
+                display: flex;
+                transition: all .2s ease-in-out;
+            }
+
+            svg {
+                height: auto;
+                opacity: 0;
+                fill: #ffffff;
+            }
+
+            &.gt2-active {
+                div:nth-child(2) {
+                    background-color: var(--color-accent);
+                    border-color: var(--color-accent);
+                }
+
+                svg {
+                    opacity: 1;
+                }
+            }
+
+            &.gt2-disabled {
+                cursor: not-allowed;
+
+                &.gt2-active {
+                    div:nth-child(2) {
+                        background-color: var(--color-gray-dark);
+                        border-color: var(--color-gray-dark);
+                    }
+                }
+            }
+        }
+
+        .gt2-setting-input {
+            backface-visibility: hidden;
+            border: solid 1px var(--color-gray-dark-2);
+            border-radius: 4px;
+            margin-top: 10px;
+            padding: 4px;
+
+            &:focus-within {
+                border-color: var(--color-accent);
+                box-shadow: var(--color-accent) 0 0 0 1px;
+            }
+
+            input {
+                appearance: none;
+                background: transparent;
+                border: unset;
+                color: var(--color-text);
+                font-family: inherit;
+                font-size: incr(20px);
+                outline-style: none;
+                width: 100%;
+            }
+        }
+
+        > span {
+            color: var(--color-gray-light);
+            display: block;
+            font-size: incr(13px);
+            padding-top: 10px;
+        }
+
+        &:last-child {
+            border-bottom: unset;
+        }
+
+        .gt2-settings-multi-selection {
+            margin-top: 12.5px;
+
+            .gt2-settings-selection-header {
+                margin: 5px 0 10px;
+            }
+
+            [data-setting-name] {
+                font-size: incr(13px);
+                display: flex;
+                flex-direction: column;
+
+                &:first-child:last-child {
+                    flex-grow: 1;
+                }
+
+                > div {
+                    display: flex;
+                    margin-left: auto;
+
+                    &:not(:last-child) {
+                        margin-bottom: 12.5px;
+                    }
+
+                    > span {
+                        margin-right: 10px;
+                    }
+                }
+            }
+        }
+
+        // color pickr
+        .gt2-color-override-pickr {
+            margin-top: 12.5px;
+            opacity: 1;
+            visibility: visible;
+            width: auto;
+
+            &,
+            input {
+                background-color: transparent;
+                border: 1px solid var(--color-gray-dark-2);
+                border-radius: 4px;
+                box-shadow: unset;
+                color: var(--color-text);
+                font-family: inherit;
+                font-size: calc(15px + var(--font-increment));
+            }
+
+            .pcr-type.active {
+                background-color: var(--color-accent);
+                color: var(--color-text-2);
+            }
+        }
+    }
+}
